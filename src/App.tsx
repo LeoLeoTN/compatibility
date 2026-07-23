@@ -212,6 +212,7 @@ function App() {
         allCategories={allCategories}
         disabledContent={disabledContent}
         customContent={customContent}
+        coupleCode={coupleSession?.code}
         onAddCategory={handleAddCategory}
         onAddQuestion={handleAddQuestion}
         onDeleteCustomCategory={handleDeleteCustomCategory}

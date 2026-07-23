@@ -12,6 +12,7 @@
     "packageJson": {
       "dependencies": [
         "npm:@google/genai@^2.13.0",
+        "npm:@supabase/supabase-js@^2.48.1",
         "npm:@tailwindcss/vite@^4.3.3",
         "npm:@types/node@^24.13.2",
         "npm:@types/react-dom@^19.2.3",

@@ -10,6 +10,7 @@ interface Props {
   allCategories: Category[]
   disabledContent: DisabledContent
   customContent: CustomContent
+  coupleCode?: string
   onAddCategory: (category: { title: string; emoji: string; description: string }) => void
   onAddQuestion: (categoryId: string, question: Question) => void
   onDeleteCustomCategory: (categoryId: string) => void
@@ -23,6 +24,7 @@ export function AdminPanel({
   allCategories,
   disabledContent,
   customContent,
+  coupleCode,
   onAddCategory,
   onAddQuestion,
   onDeleteCustomCategory,
@@ -96,6 +98,16 @@ export function AdminPanel({
           </button>
           <div className="text-sm font-medium text-gray-700 dark:text-gray-300">🛠 Admin Panel</div>
         </div>
+
+        {coupleCode && (
+          <div className="rounded-2xl bg-white dark:bg-gray-900 shadow-sm border border-gray-100 dark:border-gray-800 p-4 text-center space-y-1">
+            <div className="text-xs text-gray-400">Your couple code</div>
+            <div className="text-xl font-bold tracking-widest text-rose-600 dark:text-rose-400">
+              {coupleCode}
+            </div>
+            <p className="text-xs text-gray-400">Share this and your PIN so your partner can join.</p>
+          </div>
+        )}
 
         <AddCategoryForm onAddCategory={onAddCategory} />
         <AddQuestionForm categories={allCategories} onAddQuestion={onAddQuestion} />

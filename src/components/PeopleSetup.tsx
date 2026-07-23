@@ -30,6 +30,8 @@ export function PeopleSetup({
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [createdResult, setCreatedResult] = useState<CoupleLinkResult | null>(null)
+  const [copied, setCopied] = useState(false)
 
   const canSubmit =
     mode === 'create' ? a.trim() && b.trim() && pin.trim() : code.trim() && pin.trim()
@@ -39,23 +41,64 @@ export function PeopleSetup({
     setError('')
     setBusy(true)
     try {
-      const result =
-        mode === 'create'
-          ? await createCouple({
-              people: { a: a.trim(), b: b.trim() },
-              pin: pin.trim(),
-              answers,
-              reflections,
-              customContent,
-              disabledContent,
-            })
-          : await loginCouple(code.trim().toUpperCase(), pin.trim())
-      onLinked(result)
+      if (mode === 'create') {
+        const result = await createCouple({
+          people: { a: a.trim(), b: b.trim() },
+          pin: pin.trim(),
+          answers,
+          reflections,
+          customContent,
+          disabledContent,
+        })
+        // Show the generated code before continuing — it only ever appears
+        // this once, so the partner needs a chance to copy it down.
+        setCreatedResult(result)
+      } else {
+        const result = await loginCouple(code.trim().toUpperCase(), pin.trim())
+        onLinked(result)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
       setBusy(false)
     }
+  }
+
+  if (createdResult) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-b from-rose-50 to-white dark:from-gray-900 dark:to-gray-950">
+        <div className="w-full max-w-sm space-y-6 text-center">
+          <div className="text-5xl">🎉</div>
+          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Your couple code</h1>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
+            Share this code and your PIN with your partner so they can join from any device. You can
+            always find it again later from the admin screen.
+          </p>
+          <div className="rounded-xl border-2 border-dashed border-rose-300 dark:border-rose-800 bg-white dark:bg-gray-900 py-4">
+            <div className="text-3xl font-bold tracking-widest text-rose-600 dark:text-rose-400">
+              {createdResult.session.code}
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(createdResult.session.code).then(() => {
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              })
+            }}
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 py-2 font-medium transition"
+          >
+            {copied ? 'Copied!' : 'Copy code'}
+          </button>
+          <button
+            onClick={() => onLinked(createdResult)}
+            className="w-full rounded-lg bg-rose-500 text-white py-2.5 font-medium transition"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
