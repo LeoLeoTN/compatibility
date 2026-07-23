@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AnswersState, People, ReflectionsState } from '../types'
 import type { CustomContent, DisabledContent } from '../lib/customContent'
+import type { DashboardResult, MbtiResult, MbtiTypes } from '../lib/analysisTypes'
 import { createCouple, loginCouple } from '../lib/coupleSync'
 import type { CoupleLinkResult } from '../lib/coupleSync'
 
@@ -10,6 +11,9 @@ interface Props {
   reflections: ReflectionsState
   customContent: CustomContent
   disabledContent: DisabledContent
+  dashboard: DashboardResult | null
+  mbtiTypes: MbtiTypes
+  mbtiResult: MbtiResult | null
   onLinked: (result: CoupleLinkResult) => void
   onSkipCloud?: () => void
 }
@@ -20,6 +24,9 @@ export function PeopleSetup({
   reflections,
   customContent,
   disabledContent,
+  dashboard,
+  mbtiTypes,
+  mbtiResult,
   onLinked,
   onSkipCloud,
 }: Props) {
@@ -49,6 +56,9 @@ export function PeopleSetup({
           reflections,
           customContent,
           disabledContent,
+          aiDashboard: dashboard,
+          aiMbtiTypes: mbtiTypes,
+          aiMbtiResult: mbtiResult,
         })
         // Show the generated code before continuing — it only ever appears
         // this once, so the partner needs a chance to copy it down.

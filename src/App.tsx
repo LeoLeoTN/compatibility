@@ -5,6 +5,7 @@ import { applyDisabled, EMPTY_CUSTOM_CONTENT, EMPTY_DISABLED_CONTENT, makeId, me
 import type { CustomContent, DisabledContent } from './lib/customContent'
 import { loginCouple, syncCouple } from './lib/coupleSync'
 import type { CoupleLinkResult, CoupleSession } from './lib/coupleSync'
+import type { DashboardResult, MbtiResult, MbtiTypes } from './lib/analysisTypes'
 import { PeopleSetup } from './components/PeopleSetup'
 import { Home } from './components/Home'
 import { CategoryView } from './components/CategoryView'
@@ -27,6 +28,9 @@ function App() {
     'mc_disabled_content',
     EMPTY_DISABLED_CONTENT,
   )
+  const [dashboard, setDashboard] = useLocalStorage<DashboardResult | null>('mc_ai_dashboard', null)
+  const [mbtiTypes, setMbtiTypes] = useLocalStorage<MbtiTypes>('mc_ai_mbti_types', {})
+  const [mbtiResult, setMbtiResult] = useLocalStorage<MbtiResult | null>('mc_ai_mbti_result', null)
   const [coupleSession, setCoupleSession] = useLocalStorage<CoupleSession | null>('mc_couple', null)
   const [cloudSkipped, setCloudSkipped] = useState(false)
   const [hasLoadedCloudState, setHasLoadedCloudState] = useState(false)
@@ -53,6 +57,9 @@ function App() {
         setReflections(state.reflections)
         setCustomContent(state.customContent)
         setDisabledContent(state.disabledContent)
+        setDashboard(state.aiDashboard)
+        setMbtiTypes(state.aiMbtiTypes)
+        setMbtiResult(state.aiMbtiResult)
       })
       .catch(() => {})
       .finally(() => {
@@ -67,28 +74,73 @@ function App() {
   useEffect(() => {
     if (!coupleSession || !hasLoadedCloudState || !people) return
     const timer = setTimeout(() => {
-      syncCouple(coupleSession, { people, answers, reflections, customContent, disabledContent })
+      syncCouple(coupleSession, {
+        people,
+        answers,
+        reflections,
+        customContent,
+        disabledContent,
+        aiDashboard: dashboard,
+        aiMbtiTypes: mbtiTypes,
+        aiMbtiResult: mbtiResult,
+      })
         .then((state) => {
           if (JSON.stringify(state.answers) !== JSON.stringify(answers)) setAnswers(state.answers)
           if (JSON.stringify(state.reflections) !== JSON.stringify(reflections)) setReflections(state.reflections)
+          if (JSON.stringify(state.aiDashboard) !== JSON.stringify(dashboard)) setDashboard(state.aiDashboard)
+          if (JSON.stringify(state.aiMbtiTypes) !== JSON.stringify(mbtiTypes)) setMbtiTypes(state.aiMbtiTypes)
+          if (JSON.stringify(state.aiMbtiResult) !== JSON.stringify(mbtiResult)) setMbtiResult(state.aiMbtiResult)
         })
         .catch(() => {})
     }, SYNC_DEBOUNCE_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coupleSession, hasLoadedCloudState, people, answers, reflections, customContent, disabledContent])
+  }, [
+    coupleSession,
+    hasLoadedCloudState,
+    people,
+    answers,
+    reflections,
+    customContent,
+    disabledContent,
+    dashboard,
+    mbtiTypes,
+    mbtiResult,
+  ])
 
   // Flush on tab close/hide so edits made just before closing aren't lost to the debounce.
   useEffect(() => {
     if (!coupleSession || !hasLoadedCloudState || !people) return
     const flush = () => {
-      syncCouple(coupleSession, { people, answers, reflections, customContent, disabledContent }, true).catch(
-        () => {},
-      )
+      syncCouple(
+        coupleSession,
+        {
+          people,
+          answers,
+          reflections,
+          customContent,
+          disabledContent,
+          aiDashboard: dashboard,
+          aiMbtiTypes: mbtiTypes,
+          aiMbtiResult: mbtiResult,
+        },
+        true,
+      ).catch(() => {})
     }
     document.addEventListener('pagehide', flush)
     return () => document.removeEventListener('pagehide', flush)
-  }, [coupleSession, hasLoadedCloudState, people, answers, reflections, customContent, disabledContent])
+  }, [
+    coupleSession,
+    hasLoadedCloudState,
+    people,
+    answers,
+    reflections,
+    customContent,
+    disabledContent,
+    dashboard,
+    mbtiTypes,
+    mbtiResult,
+  ])
 
   const allCategories = mergeCategories(builtInCategories, customContent)
   const categories = applyDisabled(allCategories, disabledContent)
@@ -100,6 +152,9 @@ function App() {
     setReflections(state.reflections)
     setCustomContent(state.customContent)
     setDisabledContent(state.disabledContent)
+    setDashboard(state.aiDashboard)
+    setMbtiTypes(state.aiMbtiTypes)
+    setMbtiResult(state.aiMbtiResult)
     setHasLoadedCloudState(true)
   }
 
@@ -110,6 +165,9 @@ function App() {
         reflections={reflections}
         customContent={customContent}
         disabledContent={disabledContent}
+        dashboard={dashboard}
+        mbtiTypes={mbtiTypes}
+        mbtiResult={mbtiResult}
         onLinked={applyLinkResult}
       />
     )
@@ -123,6 +181,9 @@ function App() {
         reflections={reflections}
         customContent={customContent}
         disabledContent={disabledContent}
+        dashboard={dashboard}
+        mbtiTypes={mbtiTypes}
+        mbtiResult={mbtiResult}
         onLinked={applyLinkResult}
         onSkipCloud={() => setCloudSkipped(true)}
       />
@@ -201,6 +262,12 @@ function App() {
         answers={answers}
         reflections={reflections}
         people={people}
+        dashboard={dashboard}
+        setDashboard={setDashboard}
+        mbtiTypes={mbtiTypes}
+        setMbtiTypes={setMbtiTypes}
+        mbtiResult={mbtiResult}
+        setMbtiResult={setMbtiResult}
         onBack={() => setView({ screen: 'home' })}
       />
     )

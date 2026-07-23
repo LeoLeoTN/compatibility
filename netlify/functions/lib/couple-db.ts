@@ -50,10 +50,39 @@ export interface DisabledContent {
   questionIds: string[]
 }
 
+export interface DashboardResult {
+  headline: string
+  standoutMoments: string[]
+  strengths: string[]
+  weaknesses: string[]
+  areasToImprove: string[]
+  blindSpots: string[]
+  lovableAboutA: string[]
+  lovableAboutB: string[]
+  frictionAboutA: string[]
+  frictionAboutB: string[]
+  fullAnalysis: string
+}
+
+export interface MbtiTypes {
+  a?: string
+  b?: string
+}
+
+export interface MbtiResult {
+  pairingHeadline: string
+  mbtiStrengths: string[]
+  mbtiFrictionPoints: string[]
+  communicationTips: string[]
+  growthAreas: string[]
+  fullMbtiAnalysis: string
+}
+
 export const EMPTY_ANSWERS: AnswersState = { a: {}, b: {} }
 export const EMPTY_REFLECTIONS: ReflectionsState = {}
 export const EMPTY_CUSTOM_CONTENT: CustomContent = { categories: [], extraQuestions: {} }
 export const EMPTY_DISABLED_CONTENT: DisabledContent = { categoryIds: [], questionIds: [] }
+export const EMPTY_MBTI_TYPES: MbtiTypes = {}
 
 export interface CoupleRow {
   code: string
@@ -64,6 +93,9 @@ export interface CoupleRow {
   reflections: ReflectionsState
   custom_content: CustomContent
   disabled_content: DisabledContent
+  ai_dashboard: DashboardResult | null
+  ai_mbti_types: MbtiTypes
+  ai_mbti_result: MbtiResult | null
 }
 
 let cachedClient: ReturnType<typeof createClient> | undefined

@@ -57,6 +57,9 @@ export default async (req: Request) => {
     reflections: data.reflections,
     customContent: data.custom_content,
     disabledContent: data.disabled_content,
+    aiDashboard: data.ai_dashboard,
+    aiMbtiTypes: data.ai_mbti_types,
+    aiMbtiResult: data.ai_mbti_result,
   })
 }
 

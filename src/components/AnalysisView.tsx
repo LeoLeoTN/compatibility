@@ -4,7 +4,6 @@ import type { DashboardResult, MbtiResult, MbtiTypes } from '../lib/analysisType
 import { MBTI_TYPES } from '../lib/analysisTypes'
 import { buildAnalysisPayload } from '../lib/buildAnalysisPayload'
 import { requestAnalysis, requestMbtiAnalysis } from '../lib/api'
-import { useLocalStorage } from '../lib/storage'
 import { personStyles } from '../lib/personTheme'
 
 interface Props {
@@ -12,19 +11,34 @@ interface Props {
   answers: AnswersState
   reflections: ReflectionsState
   people: People
+  dashboard: DashboardResult | null
+  setDashboard: (value: DashboardResult | null) => void
+  mbtiTypes: MbtiTypes
+  setMbtiTypes: (value: MbtiTypes) => void
+  mbtiResult: MbtiResult | null
+  setMbtiResult: (value: MbtiResult | null) => void
   onBack: () => void
 }
 
 type FetchStatus = 'loading' | 'done' | 'error'
 
-export function AnalysisView({ categories, answers, reflections, people, onBack }: Props) {
-  const [dashboard, setDashboard] = useLocalStorage<DashboardResult | null>('mc_ai_dashboard', null)
+export function AnalysisView({
+  categories,
+  answers,
+  reflections,
+  people,
+  dashboard,
+  setDashboard,
+  mbtiTypes,
+  setMbtiTypes,
+  mbtiResult,
+  setMbtiResult,
+  onBack,
+}: Props) {
   const [status, setStatus] = useState<FetchStatus>(dashboard ? 'done' : 'loading')
   const [error, setError] = useState('')
   const [regenerateKey, setRegenerateKey] = useState(0)
 
-  const [mbtiTypes, setMbtiTypes] = useLocalStorage<MbtiTypes>('mc_ai_mbti_types', {})
-  const [mbtiResult, setMbtiResult] = useLocalStorage<MbtiResult | null>('mc_ai_mbti_result', null)
   const [mbtiStatus, setMbtiStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
     mbtiResult ? 'done' : 'idle',
   )

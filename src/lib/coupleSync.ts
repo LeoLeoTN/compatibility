@@ -1,5 +1,6 @@
 import type { AnswersState, People, ReflectionsState } from '../types'
 import type { CustomContent, DisabledContent } from './customContent'
+import type { DashboardResult, MbtiResult, MbtiTypes } from './analysisTypes'
 
 export interface CoupleSession {
   code: string
@@ -12,6 +13,9 @@ export interface CoupleState {
   reflections: ReflectionsState
   customContent: CustomContent
   disabledContent: DisabledContent
+  aiDashboard: DashboardResult | null
+  aiMbtiTypes: MbtiTypes
+  aiMbtiResult: MbtiResult | null
 }
 
 export interface CoupleLinkResult {
@@ -46,6 +50,9 @@ export async function createCouple(payload: {
   reflections: ReflectionsState
   customContent: CustomContent
   disabledContent: DisabledContent
+  aiDashboard: DashboardResult | null
+  aiMbtiTypes: MbtiTypes
+  aiMbtiResult: MbtiResult | null
 }): Promise<CoupleLinkResult> {
   const { code } = await postJson<{ code: string }>('/api/couple-create', payload)
   return {
@@ -56,6 +63,9 @@ export async function createCouple(payload: {
       reflections: payload.reflections,
       customContent: payload.customContent,
       disabledContent: payload.disabledContent,
+      aiDashboard: payload.aiDashboard,
+      aiMbtiTypes: payload.aiMbtiTypes,
+      aiMbtiResult: payload.aiMbtiResult,
     },
   }
 }

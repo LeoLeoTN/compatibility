@@ -2,12 +2,22 @@ import {
   EMPTY_ANSWERS,
   EMPTY_CUSTOM_CONTENT,
   EMPTY_DISABLED_CONTENT,
+  EMPTY_MBTI_TYPES,
   EMPTY_REFLECTIONS,
   generateCode,
   getSupabase,
   hashPin,
 } from './lib/couple-db'
-import type { AnswersState, CustomContent, DisabledContent, People, ReflectionsState } from './lib/couple-db'
+import type {
+  AnswersState,
+  CustomContent,
+  DashboardResult,
+  DisabledContent,
+  MbtiResult,
+  MbtiTypes,
+  People,
+  ReflectionsState,
+} from './lib/couple-db'
 
 interface CreateRequest {
   people: People
@@ -16,6 +26,9 @@ interface CreateRequest {
   reflections?: ReflectionsState
   customContent?: CustomContent
   disabledContent?: DisabledContent
+  aiDashboard?: DashboardResult | null
+  aiMbtiTypes?: MbtiTypes
+  aiMbtiResult?: MbtiResult | null
 }
 
 function jsonResponse(body: unknown, status = 200) {
@@ -63,6 +76,9 @@ export default async (req: Request) => {
         reflections: payload.reflections ?? EMPTY_REFLECTIONS,
         custom_content: payload.customContent ?? EMPTY_CUSTOM_CONTENT,
         disabled_content: payload.disabledContent ?? EMPTY_DISABLED_CONTENT,
+        ai_dashboard: payload.aiDashboard ?? null,
+        ai_mbti_types: payload.aiMbtiTypes ?? EMPTY_MBTI_TYPES,
+        ai_mbti_result: payload.aiMbtiResult ?? null,
       })
       .select('code')
       .single()

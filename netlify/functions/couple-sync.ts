@@ -1,5 +1,15 @@
 import { getSupabase, mergeAnswers, mergeReflections, verifyPin } from './lib/couple-db'
-import type { AnswersState, CoupleRow, CustomContent, DisabledContent, People, ReflectionsState } from './lib/couple-db'
+import type {
+  AnswersState,
+  CoupleRow,
+  CustomContent,
+  DashboardResult,
+  DisabledContent,
+  MbtiResult,
+  MbtiTypes,
+  People,
+  ReflectionsState,
+} from './lib/couple-db'
 
 interface SyncPatch {
   people?: People
@@ -7,6 +17,9 @@ interface SyncPatch {
   reflections?: ReflectionsState
   customContent?: CustomContent
   disabledContent?: DisabledContent
+  aiDashboard?: DashboardResult | null
+  aiMbtiTypes?: MbtiTypes
+  aiMbtiResult?: MbtiResult | null
 }
 
 interface SyncRequest {
@@ -84,6 +97,21 @@ export default async (req: Request) => {
     update.disabled_content = patch.disabledContent
     update.disabled_content_updated_at = now
   }
+  // Whole-value last-write-wins, like customContent/disabledContent — the AI
+  // analysis is generated once as a unit, not edited key-by-key, so there's
+  // nothing to merge.
+  if (patch.aiDashboard) {
+    update.ai_dashboard = patch.aiDashboard
+    update.ai_dashboard_updated_at = now
+  }
+  if (patch.aiMbtiTypes && Object.keys(patch.aiMbtiTypes).length > 0) {
+    update.ai_mbti_types = patch.aiMbtiTypes
+    update.ai_mbti_updated_at = now
+  }
+  if (patch.aiMbtiResult) {
+    update.ai_mbti_result = patch.aiMbtiResult
+    update.ai_mbti_updated_at = now
+  }
 
   if (Object.keys(update).length === 0) {
     return jsonResponse({
@@ -92,6 +120,9 @@ export default async (req: Request) => {
       reflections: existing.reflections,
       customContent: existing.custom_content,
       disabledContent: existing.disabled_content,
+      aiDashboard: existing.ai_dashboard,
+      aiMbtiTypes: existing.ai_mbti_types,
+      aiMbtiResult: existing.ai_mbti_result,
     })
   }
 
@@ -112,6 +143,9 @@ export default async (req: Request) => {
     reflections: updated.reflections,
     customContent: updated.custom_content,
     disabledContent: updated.disabled_content,
+    aiDashboard: updated.ai_dashboard,
+    aiMbtiTypes: updated.ai_mbti_types,
+    aiMbtiResult: updated.ai_mbti_result,
   })
 }
 
