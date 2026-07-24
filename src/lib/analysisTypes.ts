@@ -10,6 +10,10 @@ export interface DashboardResult {
   frictionAboutA: string[]
   frictionAboutB: string[]
   fullAnalysis: string
+  // Signature of the answers this analysis was generated from (see
+  // computeAnswersSignature) — set client-side, not part of the AI response.
+  // Used to detect when new answers make the cached analysis stale.
+  sourceAnswersSignature?: string
 }
 
 export interface MbtiTypes {

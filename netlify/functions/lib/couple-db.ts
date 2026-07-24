@@ -62,6 +62,7 @@ export interface DashboardResult {
   frictionAboutA: string[]
   frictionAboutB: string[]
   fullAnalysis: string
+  sourceAnswersSignature?: string
 }
 
 export interface MbtiTypes {

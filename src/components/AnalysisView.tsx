@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { AnswersState, Category, People, PersonKey, ReflectionsState } from '../types'
 import type { DashboardResult, MbtiResult, MbtiTypes } from '../lib/analysisTypes'
 import { MBTI_TYPES } from '../lib/analysisTypes'
 import { buildAnalysisPayload } from '../lib/buildAnalysisPayload'
+import { computeAnswersSignature } from '../lib/answersSignature'
 import { requestAnalysis, requestMbtiAnalysis } from '../lib/api'
 import { personStyles } from '../lib/personTheme'
 
@@ -35,7 +36,15 @@ export function AnalysisView({
   setMbtiResult,
   onBack,
 }: Props) {
-  const [status, setStatus] = useState<FetchStatus>(dashboard ? 'done' : 'loading')
+  // Recomputed from the current answers on every render, but answers can't
+  // change while this screen is mounted (answering happens on other screens),
+  // so it's stable for the lifetime of a single visit here.
+  const currentAnswersSignature = useMemo(() => computeAnswersSignature(answers), [answers])
+  const isDashboardStale = (d: DashboardResult | null) => !d || d.sourceAnswersSignature !== currentAnswersSignature
+
+  const [status, setStatus] = useState<FetchStatus>(
+    dashboard && !isDashboardStale(dashboard) ? 'done' : 'loading',
+  )
   const [error, setError] = useState('')
   const [regenerateKey, setRegenerateKey] = useState(0)
 
@@ -48,13 +57,13 @@ export function AnalysisView({
   const [draftB, setDraftB] = useState(mbtiTypes.b ?? '')
 
   useEffect(() => {
-    if (regenerateKey === 0 && dashboard) return
+    if (regenerateKey === 0 && dashboard && !isDashboardStale(dashboard)) return
     let cancelled = false
     setStatus('loading')
     requestAnalysis(buildAnalysisPayload(categories, answers, reflections, people))
       .then((result) => {
         if (cancelled) return
-        setDashboard(result)
+        setDashboard({ ...result, sourceAnswersSignature: currentAnswersSignature })
         setStatus('done')
       })
       .catch((err) => {
