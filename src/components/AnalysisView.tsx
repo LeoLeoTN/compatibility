@@ -87,7 +87,7 @@ export function AnalysisView({
     setMbtiTypes({ a: draftA, b: draftB })
     setMbtiStatus('loading')
     requestMbtiAnalysis({
-      people,
+      ...buildAnalysisPayload(categories, answers, reflections, people),
       mbti: { a: draftA, b: draftB },
       priorHeadline: dashboard?.headline,
     })
